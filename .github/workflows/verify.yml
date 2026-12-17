@@ -10,8 +10,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: verify-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event_name == 'workflow_dispatch' && github.run_id || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 jobs:
   plan:
     runs-on: ubuntu-24.04
@@ -19,11 +19,13 @@ jobs:
       matrix: ${{ steps.images.outputs.matrix }}
       count: ${{ steps.images.outputs.count }}
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
           persist-credentials: false
+
       - run: python3 -m unittest discover -s tests -v
+
       - id: images
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base_sha }}
@@ -41,13 +43,15 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      max-parallel: 2
+      max-parallel: 1
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4
+
+      - uses: docker/setup-buildx-action@v4
+
       - name: Build and smoke test
         env:
           IMAGE: ${{ matrix.image }}
