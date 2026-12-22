@@ -48,6 +48,7 @@ jobs:
             echo "count=$(jq '.image | length' <<< "$matrix")"
             echo "source=$SOURCE_SHA"
           } >> "$GITHUB_OUTPUT"
+          echo "$matrix" >> "$GITHUB_STEP_SUMMARY"
   image:
     needs: plan
     if: needs.plan.outputs.count != '0'
