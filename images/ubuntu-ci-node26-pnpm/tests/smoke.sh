@@ -28,6 +28,7 @@ echo 'Image smoke checks passed.'
 
 # Exact non-writable toolchain used by compatible workload families.
 root=/opt/node-pnpm-ci
+export PATH="$root/node/bin:$root/bin:$PATH"
 test "$(command -v node)" = "$root/node/bin/node"
 test "$(command -v pnpm)" = "$root/bin/pnpm"
 test "$(node --version)" = v26.15.1
