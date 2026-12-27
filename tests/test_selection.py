@@ -95,3 +95,32 @@ class UpdateGuardTests(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class PipelineProfileLockTests(unittest.TestCase):
+    def test_exact_profile_lock_and_scope(self):
+        from hashlib import sha256
+        from urllib.parse import urlparse
+        root = Path(__file__).resolve().parents[1] / "images" / "ubuntu-ci-node22-py313-pdf"
+        data = (root / "toolchain.lock").read_bytes()
+        rows = [line.split() for line in data.decode("ascii").splitlines()]
+        self.assertEqual(len(rows), 25)
+        self.assertEqual([row[0] for row in rows[:3]], ["node", "python", "pip"])
+        self.assertTrue(all(row[0] == "deb" for row in rows[3:]))
+        self.assertEqual(len({row[2] for row in rows}), len(rows))
+        for kind, digest, name, url in rows:
+            self.assertRegex(digest, r"^[0-9a-f]{64}$")
+            self.assertRegex(name, r"^[A-Za-z0-9._+-]+$")
+            parsed = urlparse(url)
+            self.assertEqual(parsed.scheme, "https")
+            self.assertEqual(parsed.hostname, {
+                "node": "nodejs.org",
+                "python": "github.com",
+                "pip": "files.pythonhosted.org",
+                "deb": "archive.ubuntu.com",
+            }[kind])
+        self.assertIn(sha256(data).hexdigest(), (root / "tests" / "smoke.sh").read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()
