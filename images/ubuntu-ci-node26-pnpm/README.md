@@ -12,7 +12,9 @@ official public archive SHA-256 values, URLs and filenames are in
 toolchain.lock, sourced from
 [Node release checksums](https://nodejs.org/dist/v26.15.1/SHASUMS256.txt)
 and [pnpm release](https://github.com/pnpm/pnpm/releases/tag/v10.34.6).
-The root-owned /opt/node-pnpm-ci install is read-only to job users.
+The root-owned /opt/node-pnpm-ci install is read-only to job users. The image
+keeps the general runner PATH unchanged; qualifying jobs explicitly opt in
+to those exact tool paths, so unrelated pool jobs retain their normal PATH.
 
 No project source, dependency install, database, credentials or cache
 state is included. Existing per-pool directly supported pnpm package store

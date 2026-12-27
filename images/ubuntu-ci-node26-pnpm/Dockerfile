@@ -49,7 +49,8 @@ RUN set -eu; \
     test "$("$root/node/bin/node" --version)" = v26.15.1; \
     test "$("$root/bin/pnpm" --version)" = 10.34.6
 
-ENV PATH=/opt/node-pnpm-ci/node/bin:/opt/node-pnpm-ci/bin:${PATH}
+# Leave the general runner PATH unchanged. Only explicitly qualified jobs
+# opt into the fixed tool paths.
 
 ENV HOME=/home/runner \
     LANG=C.UTF-8 \
