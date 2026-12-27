@@ -1,15 +1,17 @@
 name: Publish images
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       source_sha:
-        description: Exact main commit; blank uses current main
+        description: Exact signed current main commit; blank uses dispatch commit
         required: false
         type: string
       base_sha:
         description: Exact previous commit; blank manual runs build all
+        required: false
+        type: string
+      image_name:
+        description: Publish only this exact catalog image; blank selects changed or all images
         required: false
         type: string
 permissions:
@@ -34,15 +36,32 @@ jobs:
       - id: images
         env:
           SOURCE_SHA: ${{ inputs.source_sha || github.sha }}
-          BASE_SHA: ${{ inputs.base_sha || github.event.before }}
+          BASE_SHA: ${{ inputs.base_sha }}
+          IMAGE_NAME: ${{ inputs.image_name }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           [[ "$SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]]
-          git merge-base --is-ancestor "$SOURCE_SHA" origin/main
+          test "$(git rev-parse origin/main)" = "$SOURCE_SHA"
+          test "$(gh api "repos/$GITHUB_REPOSITORY/commits/$SOURCE_SHA" --jq '.commit.verification.verified')" = true
           git checkout --detach "$SOURCE_SHA"
-          python3 -m unittest discover -s tests -v
+          python3 -B -m unittest discover -s tests -v
           args=()
-          if [[ -n "$BASE_SHA" ]]; then args=(--base "$BASE_SHA" --head "$SOURCE_SHA"); fi
+          if [[ -n "$BASE_SHA" ]]; then
+            [[ "$BASE_SHA" =~ ^[0-9a-f]{40}$ ]]
+            git merge-base --is-ancestor "$BASE_SHA" "$SOURCE_SHA"
+            args=(--base "$BASE_SHA" --head "$SOURCE_SHA")
+          fi
           matrix=$(python3 scripts/changed-images.py "${args[@]}")
+          if [[ -n "$IMAGE_NAME" ]]; then
+            matrix=$(python3 - "$IMAGE_NAME" "$matrix" <<'PYSELECT'
+          import json, sys
+          image, matrix = sys.argv[1], json.loads(sys.argv[2])
+          if image not in matrix["image"]:
+              raise SystemExit("Requested image is not in the exact selected catalog")
+          print(json.dumps({"image": [image]}, separators=(",", ":")))
+          PYSELECT
+            )
+          fi
           {
             echo "matrix=$matrix"
             echo "count=$(jq '.image | length' <<< "$matrix")"
@@ -72,7 +91,9 @@ jobs:
       - name: Build and verify exact image
         env:
           IMAGE: ${{ matrix.image }}
+          SOURCE_SHA: ${{ needs.plan.outputs.source }}
         run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
           tag="ghcr.io/whitekiwi/images/$IMAGE:build-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           bash scripts/build.sh "$IMAGE" "$tag"
           bash scripts/verify.sh "$IMAGE" "$tag"
@@ -92,3 +113,19 @@ jobs:
         env:
           IMAGE: ${{ matrix.image }}
         run: bash scripts/promote.sh "$IMAGE"
+  publish:
+    needs: [plan, image]
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - env:
+          PLAN: ${{ needs.plan.result }}
+          IMAGE: ${{ needs.image.result }}
+          COUNT: ${{ needs.plan.outputs.count }}
+        run: |
+          [[ "$PLAN" == success && "$COUNT" =~ ^[0-9]+$ ]]
+          if [[ "$COUNT" == 0 ]]; then
+            [[ "$IMAGE" == skipped ]]
+          else
+            [[ "$IMAGE" == success ]]
+          fi
