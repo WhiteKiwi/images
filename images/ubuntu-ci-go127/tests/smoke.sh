@@ -31,6 +31,8 @@ test ! -w "$root"
 test ! -w "$root/toolchain.lock"
 test ! -w "$root/go/bin/go"
 test ! -w "$root/bin/gitleaks"
+test -s "$root/go/LICENSE"
+test -s "$root/licenses/gitleaks/LICENSE"
 test "$(stat -c '%u' "$root/go/bin/go")" = 0
 test "$(stat -c '%u' "$root/bin/gitleaks")" = 0
 test "$(sha256sum "$root/toolchain.lock" | cut -d' ' -f1)" = b428b5093ed19be703ce43d19d7d0f01e69fed3a8ea2413314c6cb6716c1c335

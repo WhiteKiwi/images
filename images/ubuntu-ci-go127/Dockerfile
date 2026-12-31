@@ -31,7 +31,7 @@ RUN set -eu; \
     scratch=$(mktemp -d); \
     trap 'rm -rf "$scratch"' EXIT; \
     root=/opt/go-ci; \
-    mkdir -p "$root/bin"; \
+    mkdir -p "$root/bin" "$root/licenses/gitleaks"; \
     while read -r kind sha name url; do \
       case "$kind" in go|gitleaks) ;; *) exit 1;; esac; \
       case "$name" in */*|.*|'') exit 1;; esac; \
@@ -41,7 +41,8 @@ RUN set -eu; \
       printf '%s  %s\n' "$sha" "$scratch/$name" | sha256sum --check --quiet; \
       case "$kind" in \
         go) tar -xzf "$scratch/$name" -C "$root";; \
-        gitleaks) tar -xzf "$scratch/$name" -C "$root/bin" gitleaks;; \
+        gitleaks) tar -xzf "$scratch/$name" -C "$root/bin" gitleaks; \
+          tar -xzf "$scratch/$name" -C "$root/licenses/gitleaks" LICENSE;; \
       esac; \
       rm -f "$scratch/$name"; \
     done < "$root/toolchain.lock"; \

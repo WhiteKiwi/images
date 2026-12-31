@@ -7,7 +7,8 @@ default environment, permissions and identity stay unchanged.
 The public upstream archives are checksum-pinned in `toolchain.lock`; Go
 is installed under `/opt/go-ci/go` and Gitleaks under `/opt/go-ci/bin`.
 No project modules, credentials, checkout, database or mutable job caches are
-embedded. Root owns the tree; jobs cannot modify it. Only qualified consumers
+embedded. The Go distribution retains its bundled LICENSE and the Gitleaks
+archive LICENSE is installed under `/opt/go-ci/licenses/gitleaks`. Root owns the tree; jobs cannot modify it. Only qualified consumers
 add these bin directories to their own job PATH. Jobs without this exact
 profile can use their existing pinned setup; do not silently select a different
 Go/compiler or scanner version.
