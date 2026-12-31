@@ -45,3 +45,17 @@ printf '%s\n' 'package main' 'func main() {}' > "$scratch/main.go"
 GOTOOLCHAIN=local GOCACHE="$scratch/cache" "$root/go/bin/go" build -o "$scratch/probe" "$scratch/main.go"
 "$scratch/probe"
 echo 'Pinned Go/Gitleaks toolchain checks passed.'
+
+root24=/opt/node24-ci
+for path in "$root24" "$root24/toolchain.lock" "$root24/node/bin/node" "$root24/bin/pnpm"; do
+  test ! -w "$path"
+done
+test -s "$root24/node/LICENSE"
+test "$(sha256sum "$root24/toolchain.lock" | cut -d' ' -f1)" = 34ad5de525dae4933b2fc1287a0030fefc7f91cc0240068892272f9c6ae0e17d
+case ":$PATH:" in *:/opt/node24-ci/*) exit 1;; esac
+export PATH="$root24/node/bin:$root24/bin:$PATH"
+test "$(node --version)" = v24.21.0
+cd "$scratch"
+printf '%s\n' '{"private":true,"packageManager":"pnpm@10.34.6","scripts":{"check":"node -e 0"}}' > package.json
+pnpm run check
+echo 'Pinned Node/pnpm toolchain checks passed.'

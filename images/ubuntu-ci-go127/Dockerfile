@@ -8,7 +8,7 @@ ARG SOURCE_REVISION=local
 LABEL org.opencontainers.image.source="https://github.com/WhiteKiwi/images" \
       org.opencontainers.image.revision="${SOURCE_REVISION}" \
       org.opencontainers.image.base.name="${BASE_IMAGE}" \
-      org.opencontainers.image.description="Non-root Ubuntu Actions runner with pinned Go and Gitleaks tools"
+      org.opencontainers.image.description="Non-root Ubuntu Actions runner with pinned Go, Gitleaks, Node and pnpm tools"
 
 COPY images/ubuntu-ci-go127/packages.txt /tmp/image-packages.txt
 RUN apt-get update \
@@ -51,6 +51,29 @@ RUN set -eu; \
     chmod 0444 "$root/toolchain.lock"; \
     test "$(GOTOOLCHAIN=local "$root/go/bin/go" version)" = 'go version go1.27.0 linux/amd64'; \
     test "$("$root/bin/gitleaks" version)" = 8.30.1
+
+# Exact Node and pnpm for the same pool's JavaScript jobs, under the same rules.
+COPY images/ubuntu-ci-go127/node24.lock /opt/node24-ci/toolchain.lock
+RUN set -eu; \
+    root=/opt/node24-ci; \
+    scratch=$(mktemp -d); \
+    trap 'rm -rf "$scratch"' EXIT; \
+    mkdir "$root/node" "$root/bin"; \
+    while read -r kind sha name url; do \
+      curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 3 "$url" -o "$scratch/$name"; \
+      printf '%s  %s\n' "$sha" "$scratch/$name" | sha256sum --check --quiet; \
+      case "$kind" in \
+        node) tar -xzf "$scratch/$name" --strip-components=1 -C "$root/node";; \
+        pnpm) install -m 0755 "$scratch/$name" "$root/bin/pnpm";; \
+        *) exit 1;; \
+      esac; \
+    done < "$root/toolchain.lock"; \
+    test -s "$root/node/LICENSE"; \
+    chown -R root:root "$root"; \
+    chmod -R go-w "$root"; \
+    chmod 0444 "$root/toolchain.lock"; \
+    test "$("$root/node/bin/node" --version)" = v24.21.0; \
+    test "$("$root/bin/pnpm" --version)" = 10.34.6
 
 ENV HOME=/home/runner \
     LANG=C.UTF-8 \

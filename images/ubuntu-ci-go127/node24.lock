@@ -1,0 +1,2 @@
+node 6e1db87ef58b8819e5d5402eff1536491b18edd8eb7bee5ef7897876e88dc5ff node-v24.21.0-linux-x64.tar.gz https://nodejs.org/dist/v24.21.0/node-v24.21.0-linux-x64.tar.gz
+pnpm 1bdfa04c3acbbf019befa4cf51f73f1de2729f4a513f737d1295905277f3b9cf pnpm-linux-x64 https://github.com/pnpm/pnpm/releases/download/v10.34.6/pnpm-linux-x64

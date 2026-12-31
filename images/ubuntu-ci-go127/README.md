@@ -6,6 +6,8 @@ default environment, permissions and identity stay unchanged.
 
 The public upstream archives are checksum-pinned in `toolchain.lock`; Go
 is installed under `/opt/go-ci/go` and Gitleaks under `/opt/go-ci/bin`.
+`/opt/node24-ci` holds Node 24.21.0 (`node/bin`) and pnpm 10.34.6 (`bin`), pinned in
+`node24.lock`, so JavaScript jobs in the same pool need no install either.
 No project modules, credentials, checkout, database or mutable job caches are
 embedded. The Go distribution retains its bundled LICENSE and the Gitleaks
 archive LICENSE is installed under `/opt/go-ci/licenses/gitleaks`. Root owns the tree; jobs cannot modify it. Only qualified consumers
