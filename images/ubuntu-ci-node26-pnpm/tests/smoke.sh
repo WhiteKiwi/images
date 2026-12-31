@@ -49,3 +49,18 @@ printf '%s\n' 'if (process.version !== "v26.15.1") process.exit(1)' > check.js
 # The shell script uses a simple existing command; no package download.
 pnpm run check
 echo 'Pinned Node/pnpm toolchain checks passed.'
+
+# A compatible consumer can opt into Node24; the primary profile stays unchanged.
+root24=/opt/node24-ci
+test ! -w "$root24"
+test ! -w "$root24/toolchain.lock"
+test ! -w "$root24/node/bin/node"
+test -s "$root24/node/LICENSE"
+test "$(sha256sum "$root24/toolchain.lock" | cut -d' ' -f1)" = 15b2c96365483ac0ba3b562183cf509cef25bc2d29a7cbc92ecaedbeb1ed877a
+test "$("$root24/node/bin/node" --version)" = v24.21.0
+export PATH="$root24/node/bin:/opt/node-pnpm-ci/bin:$PATH"
+test "$(command -v node)" = "$root24/node/bin/node"
+test "$(pnpm --version)" = 10.34.6
+printf '%s\n' 'if (process.version !== "v24.21.0") process.exit(1)' > check.js
+pnpm run check
+echo 'Optional pinned Node24 toolchain checks passed.'
