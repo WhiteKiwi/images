@@ -5,3 +5,4 @@
 !images/*/packages.txt
 !images/ubuntu-ci-node22-py313-pdf/toolchain.lock
 !images/ubuntu-ci-node26-pnpm/toolchain.lock
+!images/ubuntu-ci-node26-pnpm/node24.lock

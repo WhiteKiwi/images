@@ -15,6 +15,14 @@ and [pnpm release](https://github.com/pnpm/pnpm/releases/tag/v10.34.6).
 The root-owned /opt/node-pnpm-ci install is read-only to job users. The image
 keeps the general runner PATH unchanged; qualifying jobs explicitly opt in
 to those exact tool paths, so unrelated pool jobs retain their normal PATH.
+An additional optional Node 24.21.0 Linux AMD64 archive is installed under
+`/opt/node24-ci/node`, independently pinned with the official release
+[checksum](https://nodejs.org/dist/v24.21.0/SHASUMS256.txt) in `node24.lock`.
+The full upstream archive and its license/notices are retained. This path
+does not replace Node26 or change any default PATH. Only exact-compatible
+consumers can opt into it with the existing standalone pnpm 10.34.6.
+Absent profile retains pinned normal setup; incompatible version never
+silently substitutes another Node version.
 
 No project source, dependency install, database, credentials or cache
 state is included. Existing per-pool directly supported pnpm package store

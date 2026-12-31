@@ -49,6 +49,27 @@ RUN set -eu; \
     test "$("$root/node/bin/node" --version)" = v26.15.1; \
     test "$("$root/bin/pnpm" --version)" = 10.34.6
 
+# Additional exact Node version; consumers retain their own pinned selection.
+# Keep the full official archive, including its license and npm notices.
+COPY images/ubuntu-ci-node26-pnpm/node24.lock /opt/node24-ci/toolchain.lock
+RUN set -eu; \
+    root=/opt/node24-ci; \
+    scratch=$(mktemp -d); \
+    trap 'rm -rf "$scratch"' EXIT; \
+    mkdir "$root/node"; \
+    read -r kind sha name url < "$root/toolchain.lock"; \
+    test "$kind" = node; \
+    test "$name" = node-v24.21.0-linux-x64.tar.gz; \
+    test "$url" = https://nodejs.org/dist/v24.21.0/node-v24.21.0-linux-x64.tar.gz; \
+    curl --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --retry 3 "$url" -o "$scratch/$name"; \
+    printf '%s  %s\n' "$sha" "$scratch/$name" | sha256sum --check --quiet; \
+    tar -xzf "$scratch/$name" --strip-components=1 -C "$root/node"; \
+    test -s "$root/node/LICENSE"; \
+    chown -R root:root "$root"; \
+    chmod -R go-w "$root"; \
+    chmod 0444 "$root/toolchain.lock"; \
+    test "$("$root/node/bin/node" --version)" = v24.21.0
+
 # Leave the general runner PATH unchanged. Only explicitly qualified jobs
 # opt into the fixed tool paths.
 
