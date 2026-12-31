@@ -1,5 +1,5 @@
 group "default" {
-  targets = ["ubuntu-ci", "ubuntu-ci-node22-py313-pdf", "ubuntu-ci-node26-pnpm"]
+  targets = ["ubuntu-ci", "ubuntu-ci-node22-py313-pdf", "ubuntu-ci-node26-pnpm", "ubuntu-ci-go127"]
 }
 
 target "ubuntu-ci" {
@@ -21,4 +21,11 @@ target "ubuntu-ci-node26-pnpm" {
   dockerfile = "images/ubuntu-ci-node26-pnpm/Dockerfile"
   platforms  = ["linux/amd64"]
   tags       = ["whitekiwi/ubuntu-ci-node26-pnpm:local"]
+}
+
+target "ubuntu-ci-go127" {
+  context    = "."
+  dockerfile = "images/ubuntu-ci-go127/Dockerfile"
+  platforms  = ["linux/amd64"]
+  tags       = ["whitekiwi/ubuntu-ci-go127:local"]
 }

@@ -7,6 +7,7 @@ Public container image definitions, smoke tests, and image build automation.
 | [ubuntu-ci](images/ubuntu-ci/README.md) | General-purpose non-root Actions runner; no sudo or Docker | `linux/amd64` |
 | [ubuntu-ci-node22-py313-pdf](images/ubuntu-ci-node22-py313-pdf/README.md) | Small pinned Node/Python/Poppler toolchain profile for eligible pipeline jobs | `linux/amd64` |
 | [ubuntu-ci-node26-pnpm](images/ubuntu-ci-node26-pnpm/README.md) | Small pinned Node/pnpm profile for compatible ordinary server jobs | `linux/amd64` |
+| [ubuntu-ci-go127](images/ubuntu-ci-go127/README.md) | Pinned Go 1.27.0 and Gitleaks 8.30.1 profile for compatible jobs | `linux/amd64` |
 
 ## Repository layout
 
