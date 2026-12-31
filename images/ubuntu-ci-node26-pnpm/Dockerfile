@@ -1,5 +1,19 @@
 # syntax=docker/dockerfile:1
 ARG BASE_IMAGE
+# Single-platform digest of the official MySQL 26.10.0 linux/amd64 runtime.
+# Copy only the files needed by a disposable server, not a data directory.
+FROM mysql@sha256:5e60d95b45a56d030c67afb4510ab8d22cd8f6d2e6c8acb1b514db6b235163d7 AS mysql-tools
+USER root
+RUN set -eu; \
+    mkdir -p /opt/mysql-ci/usr/sbin /opt/mysql-ci/usr/share; \
+    cp -a /usr/sbin/mysqld /opt/mysql-ci/usr/sbin/; \
+    cp -a /usr/lib64 /opt/mysql-ci/usr/; \
+    cp -a /usr/share/mysql* /opt/mysql-ci/usr/share/; \
+    printf '%s\n' 'sha256:5e60d95b45a56d030c67afb4510ab8d22cd8f6d2e6c8acb1b514db6b235163d7' > /opt/mysql-ci/source-digest; \
+    chown -R root:root /opt/mysql-ci; \
+    chmod -R go-w /opt/mysql-ci; \
+    chmod 0444 /opt/mysql-ci/source-digest
+
 FROM ${BASE_IMAGE}
 
 USER root
@@ -48,6 +62,13 @@ RUN set -eu; \
     chmod 0444 "$root/toolchain.lock"; \
     test "$("$root/node/bin/node" --version)" = v26.15.1; \
     test "$("$root/bin/pnpm" --version)" = 10.34.6
+
+# Immutable optional MySQL binaries. Test data and server processes are always job-local.
+COPY --from=mysql-tools /opt/mysql-ci/ /opt/mysql-ci/
+RUN set -eu; \
+    /opt/mysql-ci/usr/lib64/ld-linux-x86-64.so.2 \
+      --library-path /opt/mysql-ci/usr/lib64:/opt/mysql-ci/usr/lib64/mysql/private \
+      /opt/mysql-ci/usr/sbin/mysqld --no-defaults --version | grep -F '26.10.0'
 
 # Leave the general runner PATH unchanged. Only explicitly qualified jobs
 # opt into the fixed tool paths.

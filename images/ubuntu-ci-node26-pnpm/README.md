@@ -16,8 +16,17 @@ The root-owned /opt/node-pnpm-ci install is read-only to job users. The image
 keeps the general runner PATH unchanged; qualifying jobs explicitly opt in
 to those exact tool paths, so unrelated pool jobs retain their normal PATH.
 
-No project source, dependency install, database, credentials or cache
-state is included. Existing per-pool directly supported pnpm package store
+The optional read-only `/opt/mysql-ci` distribution contains MySQL 26.10.0
+Linux AMD64 server executable, upstream loader/libraries and shared message
+files copied from an exact official image manifest digest. It has no
+pre-initialized database, credentials, server process or PATH change.
+Consumers must match the exact source-digest marker and version and initialize
+fresh disposable data in their own job. The general profile retains its
+existing tool paths and unprivileged policy. A cold image pull must be
+measured separately from steady-state reuse.
+
+No project source, installed project dependencies, database data, credentials
+or cache state is included. Existing per-pool directly supported pnpm package store
 and job-private node_modules installation remain unchanged. The image smoke
 checks exact executable paths and versions as the ordinary non-root runner,
 plus a dependency-free local pnpm script with the exact Node version.
