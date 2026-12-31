@@ -1,0 +1,6 @@
+{
+  "image": "ghcr.io/actions/actions-runner",
+  "tracking_tag": "latest",
+  "platform": "linux/amd64",
+  "digest": "sha256:f27b6b17cac3d21c17d5c04f785d5230fae2f5d728c1aecb2038bbcf2ad3eae7"
+}
