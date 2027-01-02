@@ -25,3 +25,11 @@ for directory in "$HOME" /home/runner/_work "$RUNNER_TOOL_CACHE"; do
   rm -f "$scratch"
 done
 echo 'Image smoke checks passed.'
+
+root=/opt/whitekiwi/static-v1
+test ! -w "$root/bin"
+test ! -w "$root/venv"
+test -z "$(find "$root" -writable ! -type l -print -quit)"
+CHECKPOINT_DISABLE=1 "$root/bin/terraform" version -json | jq -e '.terraform_version == "1.15.8"'
+"$root/bin/actionlint" -version | grep -Fx '1.7.12'
+"$root/venv/bin/python" -I -c 'import pip, yaml; assert pip.__version__ == "26.2.1" and yaml.__version__ == "6.0.3"'
