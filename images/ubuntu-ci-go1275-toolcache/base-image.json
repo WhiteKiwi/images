@@ -1,0 +1,6 @@
+{
+  "image": "ghcr.io/whitekiwi/images/ubuntu-ci",
+  "tracking_tag": "latest",
+  "platform": "linux/amd64",
+  "digest": "sha256:5c733d00c087ff85293b20383341bce823bf2dc308afcb1de518f9b019c5d169"
+}

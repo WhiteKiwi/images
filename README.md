@@ -8,12 +8,13 @@ Public container image definitions, smoke tests, and image build automation.
 | [ubuntu-ci-node22-py313-pdf](images/ubuntu-ci-node22-py313-pdf/README.md) | Small pinned Node/Python/Poppler toolchain profile for eligible pipeline jobs | `linux/amd64` |
 | [ubuntu-ci-node26-pnpm](images/ubuntu-ci-node26-pnpm/README.md) | Small pinned Node/pnpm profile for compatible ordinary server jobs | `linux/amd64` |
 | [ubuntu-ci-go127](images/ubuntu-ci-go127/README.md) | Pinned Go 1.27.0, Gitleaks 8.30.1, Node 24.21.0 and pnpm 10.34.6 profile for compatible jobs | `linux/amd64` |
+| [ubuntu-ci-go1275-toolcache](images/ubuntu-ci-go1275-toolcache/README.md) | Immutable Go 1.27.5 hosted toolcache on pinned general runner | `linux/amd64` |
 
 ## Repository layout
 
 Each `images/<name>/` owns its Dockerfile, package list, upstream base pin, documentation and smoke tests. `docker-bake.hcl` owns build targets. Shared scripts are used by both Docker Desktop and GitHub Actions. Actual ARC/K3s deployments, proxy rules, volumes and credentials remain in private infrastructure configuration.
 
-Image-local changes select only that image. Shared scripts, workflows, Bake or build-context policy changes select all image definitions. Ordinary PR/main verification checks the source/catalog without building. Add new image definitions and Bake targets together; image inheritance is not configured today.
+Image-local changes select only that image. Shared scripts, workflows, Bake or build-context policy changes select all image definitions. Ordinary PR/main verification checks the source/catalog without building. Add new image definitions and Bake targets together; the hosted Go toolcache profile derives from a pinned published general runner rather than rebuilding its packages.
 
 ## Build and verify locally
 
