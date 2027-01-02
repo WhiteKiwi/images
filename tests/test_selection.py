@@ -160,3 +160,17 @@ class GoProfileLockTests(unittest.TestCase):
             self.assertEqual(parsed.scheme, "https")
             self.assertEqual(parsed.hostname, {"go": "go.dev", "gitleaks": "github.com"}[kind])
         self.assertIn(sha256(data).hexdigest(), (root / "tests" / "smoke.sh").read_text())
+
+
+class GoHostedToolcacheLockTests(unittest.TestCase):
+    def test_exact_profile_lock_and_base(self):
+        from hashlib import sha256
+        root = Path(__file__).resolve().parents[1] / "images" / "ubuntu-ci-go1275-toolcache"
+        data = (root / "toolchain.lock").read_bytes()
+        self.assertEqual(data.decode("ascii").split(), [
+            "go", "174b28eaedab04ef98bf14ee72d24122d14f66fcde618c76028b61d9f88fff91",
+            "go1.27.5.linux-amd64.tar.gz", "https://go.dev/dl/go1.27.5.linux-amd64.tar.gz",
+        ])
+        self.assertEqual(json.loads((root / "base-image.json").read_text())["image"],
+                         "ghcr.io/whitekiwi/images/ubuntu-ci")
+        self.assertIn(sha256(data).hexdigest(), (root / "tests" / "smoke.sh").read_text())
